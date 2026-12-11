@@ -1,0 +1,11 @@
+{
+  "projects": [
+    {
+      "id": "car-dealership-tycoon",
+      "name": "Auto Trade Hub — Car Dealership Tycoon",
+      "game": "Car Dealership Tycoon",
+      "description": "Инструменты разработки и закрытого тестирования собственной игры.",
+      "releaseTagPrefix": "car-tycoon-v"
+    }
+  ]
+}
