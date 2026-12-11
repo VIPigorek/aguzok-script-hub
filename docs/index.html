@@ -90,10 +90,10 @@
 
     <main id="top">
       <section class="hero">
-        <div class="eyebrow idea-ticker"><span class="dot" aria-hidden="true"></span><span class="ticker-prefix">Идеи сообщества:</span><a class="idea-link" id="idea-ticker" href="https://github.com/VIPigorek/auto-trade-hub-car-dealership-tycoon/issues/new/choose" aria-live="polite">Загружаем предложения…</a></div>
+        <div class="eyebrow idea-ticker"><span class="dot" aria-hidden="true"></span><span class="ticker-prefix">Обсуждения сообщества:</span><a class="idea-link" id="idea-ticker" href="https://github.com/VIPigorek/aguzok-script-hub/issues/new/choose" aria-live="polite">Загружаем предложения…</a></div>
         <h1>Несколько проектов.<br><span>Одна площадка.</span></h1>
         <p class="lead">Каталог инструментов и идей для разработки собственных игр. Новые проекты можно добавлять по мере появления — сайт и форма предложений подхватят их из общего списка.</p>
-        <div class="actions"><a class="button primary" href="#community">Оставить предложение</a><a class="button" href="https://github.com/VIPigorek/auto-trade-hub-car-dealership-tycoon">Открыть репозиторий</a></div>
+        <div class="actions"><a class="button primary" href="#community">Оставить предложение</a><a class="button" href="https://github.com/VIPigorek/aguzok-script-hub">Открыть репозиторий</a></div>
       </section>
 
       <aside class="notice"><strong>Только для разрешённого тестирования.</strong> Используйте материалы в собственной игре или закрытой среде, где у вас есть разрешение. Не публикуйте ключи доступа, пароли и личные данные.</aside>
@@ -107,7 +107,7 @@
         <div class="section-head"><h2 id="release-title">Последний релиз выбранного проекта</h2><p id="release-project">Выбери проект в форме предложения.</p></div>
         <div class="release-card" aria-live="polite">
           <div><h3 id="release-name">Загружаем релиз…</h3><p class="release-meta" id="release-meta">Проверяем GitHub</p><p id="release-notes" style="margin-top:10px"></p></div>
-          <a class="button primary release-link" id="release-link" href="https://github.com/VIPigorek/auto-trade-hub-car-dealership-tycoon/releases" target="_blank" rel="noopener noreferrer">Страница релизов GitHub</a>
+          <a class="button primary release-link" id="release-link" href="https://github.com/VIPigorek/aguzok-script-hub/releases" target="_blank" rel="noopener noreferrer">Страница релизов GitHub</a>
         </div>
       </section>
 
@@ -146,10 +146,10 @@
       </section>
     </main>
 
-    <footer><span>© 2026 Aguzok Script Hub · Проект в разработке</span><a class="text-link" href="https://github.com/VIPigorek/auto-trade-hub-car-dealership-tycoon">Исходники и обновления на GitHub</a></footer>
+    <footer><span>© 2026 Aguzok Script Hub · Проект в разработке</span><a class="text-link" href="https://github.com/VIPigorek/aguzok-script-hub">Исходники и обновления на GitHub</a></footer>
   </div>
   <script>
-    const repository = "VIPigorek/auto-trade-hub-car-dealership-tycoon";
+    const repository = "VIPigorek/aguzok-script-hub";
     const projectSelect = document.getElementById("project-select");
     const projectList = document.getElementById("project-list");
     const projectNameById = new Map();
@@ -178,7 +178,7 @@
       if (!response.ok) throw new Error(`GitHub API вернул ${response.status}`);
       const issues = await response.json();
       communityIdeas = issues
-        .filter(issue => !issue.pull_request && /(?:^|\])\s*\[?\s*(?:идея|функц[а-яё]*|предлож[а-яё]*|suggest|feature)(?![\p{L}\p{N}_])/iu.test(issue.title))
+        .filter(issue => !issue.pull_request)
         .map(issue => ({ title: issue.title, url: issue.html_url }));
 
       if (!communityIdeas.length) {
