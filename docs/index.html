@@ -26,12 +26,15 @@
     .eyebrow { display:inline-flex; gap:8px; align-items:center; color:#d7ceff; border:1px solid rgba(167,139,250,.28); background:rgba(167,139,250,.09); border-radius:999px; padding:6px 12px; font-size:13px; }
     [data-theme="light"] .eyebrow { color:#593ba9; }
     .dot { width:7px; height:7px; border-radius:50%; background:var(--mint); box-shadow:0 0 12px var(--mint); }
-    .idea-ticker { max-width:100%; min-height:40px; overflow:hidden; }
-    .ticker-prefix { flex:0 0 auto; white-space:nowrap; }
-    .idea-link { min-width:0; max-width:min(62vw,560px); overflow:hidden; color:var(--text); font-weight:650; text-decoration:none; text-overflow:ellipsis; white-space:nowrap; }
-    .idea-link:hover { text-decoration:underline; }
-    .idea-link.is-entering { animation:idea-enter .65s cubic-bezier(.2,.8,.2,1) both; }
-    @keyframes idea-enter { from { opacity:0; transform:translateY(12px); filter:blur(4px); } to { opacity:1; transform:translateY(0); filter:blur(0); } }
+    .community-chat { display:flex; align-items:flex-start; gap:12px; width:min(100%,720px); padding:13px; border:1px solid var(--line); border-radius:17px; background:var(--panel); box-shadow:0 12px 36px rgba(0,0,0,.14); }
+    .chat-avatar { display:grid; flex:0 0 42px; width:42px; height:42px; place-items:center; border-radius:14px; background:var(--player-color,#a78bfa); color:#11131c; font-size:17px; font-weight:850; box-shadow:0 5px 16px color-mix(in srgb,var(--player-color,#a78bfa) 38%,transparent); }
+    .chat-content { display:flex; flex:1; min-width:0; flex-direction:column; align-items:flex-start; gap:5px; }
+    .chat-player { max-width:100%; overflow:hidden; color:var(--player-color,#a78bfa); font-size:13px; font-weight:800; letter-spacing:.01em; text-overflow:ellipsis; white-space:nowrap; }
+    [data-theme="light"] .chat-player { filter:brightness(.68); }
+    .chat-bubble { display:-webkit-box; max-width:100%; overflow:hidden; padding:9px 12px; border:1px solid var(--line); border-radius:4px 14px 14px 14px; background:var(--soft); color:var(--text); font-size:14px; line-height:1.45; text-decoration:none; overflow-wrap:anywhere; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
+    .chat-bubble:hover { border-color:var(--player-color,#a78bfa); }
+    .community-chat.is-entering { animation:chat-pop .55s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes chat-pop { from { opacity:0; transform:translateY(13px) scale(.98); filter:blur(3px); } to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
     h1 { margin:22px 0 16px; max-width:760px; font-size:clamp(42px,8vw,76px); line-height:1.03; letter-spacing:-.055em; }
     h1 span { color:var(--accent); }
     .lead { max-width:680px; color:var(--muted); font-size:clamp(17px,2.4vw,20px); }
@@ -90,7 +93,13 @@
 
     <main id="top">
       <section class="hero">
-        <div class="eyebrow idea-ticker"><span class="dot" aria-hidden="true"></span><span class="ticker-prefix">Обсуждения сообщества:</span><a class="idea-link" id="idea-ticker" href="https://github.com/VIPigorek/aguzok-script-hub/issues/new/choose" aria-live="polite">Загружаем предложения…</a></div>
+        <div class="community-chat" id="community-chat" role="region" aria-label="Обсуждения сообщества">
+          <span class="chat-avatar" id="chat-avatar" aria-hidden="true">A</span>
+          <div class="chat-content">
+            <span class="chat-player" id="chat-player">Aguzok Script Hub</span>
+            <a class="chat-bubble" id="chat-bubble" href="https://github.com/VIPigorek/aguzok-script-hub/issues/new/choose" target="_blank" rel="noopener noreferrer">Загружаем сообщения сообщества…</a>
+          </div>
+        </div>
         <h1>Несколько проектов.<br><span>Одна площадка.</span></h1>
         <p class="lead">Каталог инструментов и идей для разработки собственных игр. Новые проекты можно добавлять по мере появления — сайт и форма предложений подхватят их из общего списка.</p>
         <div class="actions"><a class="button primary" href="#community">Оставить предложение</a><a class="button" href="https://github.com/VIPigorek/aguzok-script-hub">Открыть репозиторий</a></div>
@@ -154,21 +163,60 @@
     const projectList = document.getElementById("project-list");
     const projectNameById = new Map();
     let projects = [];
-    let communityIdeas = [];
-    let communityIdeaIndex = 0;
-    let communityIdeaTimer;
-    const ideaTicker = document.getElementById("idea-ticker");
+    let communityMessages = [];
+    let communityMessageIndex = 0;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const communityChat = document.getElementById("community-chat");
+    const chatAvatar = document.getElementById("chat-avatar");
+    const chatPlayer = document.getElementById("chat-player");
+    const chatBubble = document.getElementById("chat-bubble");
+    const projectColors = ["#ff846b", "#8b9cff", "#be83ff", "#42cfa5", "#e7ae4b", "#fa75a5", "#53bdd2"];
 
-    function showCommunityIdea() {
-      const idea = communityIdeas[communityIdeaIndex];
-      ideaTicker.textContent = idea.title;
-      ideaTicker.href = idea.url;
-      ideaTicker.title = idea.title;
-      ideaTicker.classList.remove("is-entering");
-      void ideaTicker.offsetWidth;
-      if (!reducedMotion) ideaTicker.classList.add("is-entering");
-      communityIdeaIndex = (communityIdeaIndex + 1) % communityIdeas.length;
+    function getProjectColor(projectName) {
+      let hash = 0;
+      for (const character of projectName) {
+        hash = (hash * 31 + character.codePointAt(0)) >>> 0;
+      }
+      return projectColors[hash % projectColors.length];
+    }
+
+    function parseCommunityMessage(issue) {
+      const sections = {};
+      let sectionName = "";
+      for (const line of (issue.body || "").split(/\r?\n/)) {
+        const heading = line.match(/^##\s+(.+?)\s*$/);
+        if (heading) {
+          sectionName = heading[1].trim();
+          sections[sectionName.toLocaleLowerCase("ru")] = [];
+        } else if (/^---\s*$/.test(line)) {
+          sectionName = "";
+        } else if (sectionName) {
+          sections[sectionName.toLocaleLowerCase("ru")].push(line);
+        }
+      }
+
+      const projectSection = Object.entries(sections).find(([name]) => name === "проект");
+      const projectFromTitle = issue.title.match(/^\[([^\]]+)\]/)?.[1];
+      const projectName = projectSection?.[1].join("\n").trim() || projectFromTitle || "Игрок";
+      const messageSection = Object.entries(sections).find(([name]) => /описание|предложение|что произошло|как повторить/.test(name));
+      const titleMessage = issue.title.replace(/^\[[^\]]+\]\s*/, "").replace(/^(?:ошибка|идея|функция|другое)\s*:\s*/i, "");
+      const message = (messageSection?.[1].join("\n").trim() || titleMessage || "Оставил сообщение").slice(0, 500);
+      return { projectName, message, url: issue.html_url };
+    }
+
+    function showCommunityMessage() {
+      const message = communityMessages[communityMessageIndex];
+      const color = getProjectColor(message.projectName);
+      chatPlayer.textContent = message.projectName;
+      chatBubble.textContent = message.message;
+      chatBubble.href = message.url;
+      chatBubble.title = message.message;
+      chatAvatar.textContent = Array.from(message.projectName)[0]?.toLocaleUpperCase("ru") || "?";
+      communityChat.style.setProperty("--player-color", color);
+      communityChat.classList.remove("is-entering");
+      void communityChat.offsetWidth;
+      if (!reducedMotion) communityChat.classList.add("is-entering");
+      communityMessageIndex = (communityMessageIndex + 1) % communityMessages.length;
     }
 
     async function loadCommunityIdeas() {
@@ -177,27 +225,32 @@
       });
       if (!response.ok) throw new Error(`GitHub API вернул ${response.status}`);
       const issues = await response.json();
-      communityIdeas = issues
+      communityMessages = issues
         .filter(issue => !issue.pull_request)
-        .map(issue => ({ title: issue.title, url: issue.html_url }));
+        .map(parseCommunityMessage);
 
-      if (!communityIdeas.length) {
-        ideaTicker.textContent = "Пока нет идей — предложи первую";
-        ideaTicker.href = `https://github.com/${repository}/issues/new/choose`;
-        ideaTicker.title = "Открыть форму предложений";
+      if (!communityMessages.length) {
+        chatPlayer.textContent = "Новое предложение";
+        chatBubble.textContent = "Пока нет сообщений — оставь первое";
+        chatBubble.href = `https://github.com/${repository}/issues/new/choose`;
+        chatAvatar.textContent = "?";
+        communityChat.style.setProperty("--player-color", projectColors[2]);
         return;
       }
 
-      showCommunityIdea();
-      if (communityIdeas.length > 1 && !reducedMotion) {
-        communityIdeaTimer = window.setInterval(showCommunityIdea, 5000);
+      showCommunityMessage();
+      if (communityMessages.length > 1 && !reducedMotion) {
+        window.setInterval(showCommunityMessage, 5000);
       }
     }
 
     loadCommunityIdeas().catch(error => {
-      ideaTicker.textContent = "Оставь первую идею";
-      ideaTicker.href = `https://github.com/${repository}/issues/new/choose`;
-      ideaTicker.title = error.message;
+      chatPlayer.textContent = "Сообщество";
+      chatBubble.textContent = "Не удалось загрузить сообщения — оставь отзыв на GitHub";
+      chatBubble.href = `https://github.com/${repository}/issues/new/choose`;
+      chatBubble.title = error.message;
+      chatAvatar.textContent = "?";
+      communityChat.style.setProperty("--player-color", projectColors[2]);
     });
 
     function setReleaseMessage(title, detail) {
