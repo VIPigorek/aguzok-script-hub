@@ -1,0 +1,37 @@
+name: Предложить функцию + пример кода
+description: Опишите идею и приложите небольшой пример для собственной игры или закрытой тестовой среды.
+title: "[Функция + код]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Не прикладывайте ключи, пароли, закрытые URL или другие секреты. Код должен относиться к собственной игре или разрешённой закрытой тестовой среде.
+  - type: textarea
+    id: feature
+    attributes:
+      label: Описание функции
+      description: Какую задачу решает идея и как она должна работать?
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Пример кода
+      description: Добавьте минимальный пример и поясните, что он демонстрирует.
+      render: lua
+    validations:
+      required: true
+  - type: textarea
+    id: testing
+    attributes:
+      label: Контекст тестирования
+      description: Опишите собственную игру или закрытую тестовую среду, где проверялся пример.
+    validations:
+      required: true
+  - type: checkboxes
+    id: authorization
+    attributes:
+      label: Подтверждение
+      options:
+        - label: У меня есть разрешение тестировать код в указанной среде.
+          required: true

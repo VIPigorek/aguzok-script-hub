@@ -1,0 +1,32 @@
+name: Предложить функцию
+description: Поделитесь идеей и объясните, чем она поможет проекту.
+title: "[Идея]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую задачу решит функция?
+      description: Опишите проблему или потребность.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Ваше предложение
+      description: Расскажите, как должна работать функция.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Рассмотренные варианты
+      description: Если есть, опишите альтернативные решения.
+    validations:
+      required: false
+  - type: checkboxes
+    id: authorization
+    attributes:
+      label: Подтверждение
+      options:
+        - label: Предложение относится к разработке или закрытому тестированию собственной игры, где у меня есть разрешение.
+          required: true

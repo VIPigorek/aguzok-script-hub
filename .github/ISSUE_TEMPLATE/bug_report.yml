@@ -1,0 +1,52 @@
+name: Сообщить об ошибке
+description: Опишите проблему, возникшую при тестировании в разрешённой закрытой среде.
+title: "[Ошибка]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Пожалуйста, указывайте только сведения, которыми можно безопасно делиться. Не публикуйте ключи доступа, пароли или личные данные.
+  - type: input
+    id: version
+    attributes:
+      label: Версия или commit
+      description: Укажите версию проекта или короткий SHA коммита.
+      placeholder: Например, 0.1.0 или a1b2c3d
+    validations:
+      required: false
+  - type: textarea
+    id: summary
+    attributes:
+      label: Что произошло?
+      description: Кратко и ясно опишите ошибку.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Как повторить ошибку?
+      description: Перечислите шаги, которые приводят к проблеме.
+      placeholder: "1. ...\n2. ...\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидаемое поведение
+      description: Что должно было произойти?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Логи или скриншоты
+      description: Удалите из материалов секреты и личные данные перед отправкой.
+    validations:
+      required: false
+  - type: checkboxes
+    id: authorization
+    attributes:
+      label: Подтверждение
+      options:
+        - label: Я тестировал это в собственной игре или в закрытой среде, где у меня есть разрешение.
+          required: true
