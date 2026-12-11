@@ -6,6 +6,13 @@
       "game": "Car Dealership Tycoon",
       "description": "Инструменты разработки и закрытого тестирования собственной игры.",
       "releaseTagPrefix": "car-tycoon-v"
+    },
+    {
+      "id": "drive-empire-jailbreak",
+      "name": "Drive Empire & Jailbreak",
+      "game": "Drive Empire / Jailbreak",
+      "description": "Отдельный проект для документации и разрешённого закрытого тестирования.",
+      "releaseTagPrefix": "drive-empire-jailbreak-v"
     }
   ]
 }
